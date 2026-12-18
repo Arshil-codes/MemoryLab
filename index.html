@@ -34,13 +34,14 @@ button{cursor:pointer}.primary{width:100%;border:0;border-radius:13px;padding:15
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-let mode='classic',sequence='',timer=null,remaining=0,paused=false,rapidIndex=0,countdown=3,speechOn=false,sessionActive=false;
+let mode='classic',sequence='',timer=null,remaining=0,paused=false,rapidIndex=0,countdown=3,speechOn=false,sessionActive=false,speechQueue=[],speechBusy=false,speechRunId=0;
 const canSpeak='speechSynthesis'in window&&'SpeechSynthesisUtterance'in window;
 function setMode(m){if(sessionActive)return;mode=m;$('classicTab').classList.toggle('active',m==='classic');$('rapidTab').classList.toggle('active',m==='rapid');$('classicTab').setAttribute('aria-selected',String(m==='classic'));$('rapidTab').setAttribute('aria-selected',String(m==='rapid'));$('durationField').classList.toggle('hidden',m==='rapid');$('modeHint').textContent=m==='classic'?'Classic mode shows the full sequence for your chosen time, then hides it for recall.':'Rapid fire gives you a 3-second countdown, then reveals one digit each second.'}
 $('classicTab').addEventListener('click',()=>setMode('classic'));$('rapidTab').addEventListener('click',()=>setMode('rapid'));
 function randomDigits(n){let s='';for(let i=0;i<n;i++)s+=Math.floor(Math.random()*10);return s}
-function speak(s){if(!speechOn||!canSpeak)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(s));u.rate=.9;u.pitch=1;window.speechSynthesis.speak(u)}
-function cancelSpeech(){if(canSpeak)window.speechSynthesis.cancel()}
+function speak(s){if(!speechOn||!canSpeak)return;speechQueue.push(...String(s).split(''));if(!speechBusy)speakNext()}
+function speakNext(){if(!canSpeak||!speechOn||speechQueue.length===0){speechBusy=false;return}speechBusy=true;const run=speechRunId;const digit=speechQueue.shift();const u=new SpeechSynthesisUtterance(digit);u.rate=.9;u.pitch=1;const advance=()=>{if(run!==speechRunId)return;speechBusy=false;speakNext()};u.onend=advance;u.onerror=advance;window.speechSynthesis.speak(u)}
+function cancelSpeech(){if(canSpeak){speechRunId++;speechQueue=[];speechBusy=false;window.speechSynthesis.cancel()}}
 function formatTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function clearTimer(){if(timer!==null){clearInterval(timer);timer=null}}
 function showSession(){$('settings').classList.add('hidden');$('session').classList.remove('hidden');$('recall').classList.add('hidden')}

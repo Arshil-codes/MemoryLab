@@ -1,0 +1,19 @@
+{
+  "name": "MemoryLab — Digit Training",
+  "short_name": "MemoryLab",
+  "description": "Mobile-first digit memorization and daily activity tracker.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1018",
+  "theme_color": "#10131d",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
